@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sign.example.com/schemas/models.json",
+  "title": "Open E-Sign Shared Data Models",
+  "$defs": {
+    "SignatureStatus": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "sent",
+        "viewed",
+        "partially_signed",
+        "completed",
+        "declined",
+        "expired",
+        "canceled"
+      ]
+    },
+    "WorkflowMode": {
+      "type": "string",
+      "enum": ["sequential", "parallel"]
+    },
+    "FieldType": {
+      "type": "string",
+      "enum": ["signature", "initials", "name", "date", "text"]
+    },
+    "SignatureField": {
+      "type": "object",
+      "required": ["field_id", "field_type", "page", "x", "y", "width", "height"],
+      "properties": {
+        "field_id": {"type": "string", "minLength": 1},
+        "field_type": {"$ref": "#/$defs/FieldType"},
+        "page": {"type": "integer", "minimum": 1},
+        "x": {"type": "number", "minimum": 0},
+        "y": {"type": "number", "minimum": 0},
+        "width": {"type": "number", "exclusiveMinimum": 0},
+        "height": {"type": "number", "exclusiveMinimum": 0},
+        "signer_role": {"type": "string"},
+        "signer_id": {"type": "string"},
+        "label": {"type": "string"},
+        "required": {"type": "boolean", "default": true},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "source": {
+          "type": "string",
+          "enum": ["acroform", "text_anchor", "heuristic", "model", "user"]
+        }
+      },
+      "additionalProperties": false
+    },
+    "SignerInput": {
+      "type": "object",
+      "required": ["name", "email"],
+      "properties": {
+        "signer_id": {"type": "string"},
+        "name": {"type": "string", "minLength": 1},
+        "email": {"type": "string", "format": "email"},
+        "role": {"type": "string", "default": "signer"},
+        "routing_order": {"type": "integer", "minimum": 1, "default": 1},
+        "message": {"type": "string"},
+        "require_otp": {"type": "boolean", "default": false}
+      },
+      "additionalProperties": false
+    },
+    "ReminderPolicy": {
+      "type": "object",
+      "properties": {
+        "enabled": {"type": "boolean", "default": true},
+        "first_reminder_days": {"type": "integer", "minimum": 1, "maximum": 90, "default": 3},
+        "repeat_interval_days": {"type": "integer", "minimum": 1, "maximum": 90, "default": 3},
+        "max_reminders": {"type": "integer", "minimum": 0, "maximum": 10, "default": 3}
+      },
+      "additionalProperties": false
+    },
+    "ToolEnvelope": {
+      "type": "object",
+      "required": ["ok", "tool", "data"],
+      "properties": {
+        "ok": {"type": "boolean"},
+        "tool": {"type": "string"},
+        "data": {"type": "object"},
+        "error": {
+          "type": "object",
+          "properties": {
+            "error_code": {"type": "string"},
+            "message": {"type": "string"},
+            "retryable": {"type": "boolean"},
+            "details": {"type": "object"}
+          }
+        },
+        "untrusted_content": {"type": "boolean"},
+        "confirmation_required": {"type": "boolean"},
+        "confirmation_token": {"type": "string"},
+        "warnings": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}

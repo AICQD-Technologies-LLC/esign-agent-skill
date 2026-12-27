@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "esign-agent-skill"
+version = "1.1.0"
+description = "Universal, platform-agnostic electronic signature management skill and MCP server for your organization."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "Apache-2.0"}
+authors = [
+    {name = "your organization", email = "maintainers@example.com"},
+]
+dependencies = [
+    "pydantic>=2.0.0",
+    "requests>=2.31.0",
+]
+
+[project.optional-dependencies]
+# Permissive BSD-3-Clause PDF processing (recommended for commercial distribution)
+pdf = [
+    "pypdf>=4.2.0",
+]
+# Optional PyMuPDF backend — NOTICE: PyMuPDF is licensed under AGPL-3.0 or a separate commercial license from Artifex.
+pdf-pymupdf = [
+    "pymupdf>=1.24.0",
+]
+dev = [
+    "reportlab>=4.0.0",
+    "pytest>=8.0.0",
+]
+
+[project.scripts]
+esign-agent-mcp = "esign_skill.mcp_server:main"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+include = ["esign_skill*"]
+
+[tool.setuptools.package-data]
+esign_skill = ["schemas/*.json"]

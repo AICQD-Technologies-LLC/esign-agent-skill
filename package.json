@@ -1,0 +1,14 @@
+{
+  "name": "@open-esign/sign-skill-examples",
+  "version": "1.0.0",
+  "description": "TypeScript client and integration examples for Open E-Sign Universal AI Agent Skill.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "example": "node --experimental-strip-types examples/typescript/quickstartWorkflow.ts"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-python-and-mcp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[pdf,dev]"
+      - run: python -m unittest discover -s tests -v
+
+  test-clean-wheel-install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install build
+      - run: python -m build --wheel
+      - name: Install wheel in clean venv outside repo and verify MCP tools/list returns 13 tools
+        run: |
+          python -m venv /tmp/clean-esign-venv
+          /tmp/clean-esign-venv/bin/pip install dist/*.whl
+          cd /tmp
+          /tmp/clean-esign-venv/bin/python -c "
+          import json, subprocess
+          req = json.dumps({'jsonrpc':'2.0','id':1,'method':'initialize'}) + '\n' + json.dumps({'jsonrpc':'2.0','id':2,'method':'tools/list'}) + '\n'
+          proc = subprocess.run(['/tmp/clean-esign-venv/bin/esign-agent-mcp'], input=req, text=True, capture_output=True, check=True, timeout=15)
+          lines = [json.loads(l) for l in proc.stdout.strip().splitlines() if l.strip()]
+          tools = lines[1]['result']['tools']
+          assert len(tools) == 13, f'Expected 13 tools, got {len(tools)}'
+          print('Clean-wheel MCP tools/list verified:', len(tools))
+          "
+
+  check-typescript:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node --check examples/typescript/types.ts
+      - run: node --check examples/typescript/esignClient.ts
+      - run: node --check examples/typescript/quickstartWorkflow.ts
